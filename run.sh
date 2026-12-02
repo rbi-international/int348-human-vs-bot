@@ -2,7 +2,8 @@
 # Human vs Bot demo launcher for Git Bash (Windows), macOS and Linux.
 # Usage:  ./run.sh          (picks a free port from 8000 upward)
 #         ./run.sh 8080     (use a specific port)
-cd "$(dirname "$0")/src" || { echo "ERROR: src folder not found next to run.sh"; exit 1; }
+cd "$(dirname "$0")" || exit 1
+[ -f src/index.html ] && [ -f server.py ] || { echo "ERROR: run this from the project folder (src/ and server.py must be next to run.sh)"; exit 1; }
 
 # 1. Find a working Python (skips the Windows Store 'python' stub, which fails --version)
 PY=""
@@ -22,7 +23,7 @@ open_url() {
 
 if [ -z "$PY" ]; then
   echo "Python not found. Opening the demo straight from the file instead (it works the same)."
-  F="$(pwd)/index.html"; command -v cygpath >/dev/null 2>&1 && F="$(cygpath -w "$F")"
+  F="$(pwd)/src/index.html"; command -v cygpath >/dev/null 2>&1 && F="$(cygpath -w "$F")"
   open_url "$F"
   exit 0
 fi
@@ -50,4 +51,4 @@ echo " Open: $URL"
 echo " Stop: press Ctrl+C in this window"
 echo "----------------------------------------------"
 ( sleep 1; open_url "$URL" ) &
-"$PY" -m http.server "$PORT" --bind 127.0.0.1
+"$PY" server.py "$PORT"

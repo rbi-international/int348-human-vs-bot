@@ -31,9 +31,26 @@ function renderStored(){
   $("sRows").textContent = `${handled} / ${ROWS.length}`;
   $("sAcc").textContent = handled ? `${okRows} / ${handled}` : "-";
 }
+// ---- Logging: on screen, in memory (Download log), and to logs/robot_YYYY-MM-DD.log via server.py ----
+const LOG_ENTRIES = [];
+let jobId = "", robotName = "Browser", fileTarget = null;
+function newJob(name){ robotName = name; jobId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())); }
 function log(level,msg){
-  const d = new Date(); const ts = d.toTimeString().slice(0,8);
+  const now = new Date(); const ts = now.toTimeString().slice(0,8);
+  const entry = { message: msg, level, logType: "User", timeStamp: now.toISOString(), fileName: "Main", processName: "HumanVsBot_Demo", robotName, jobId };
+  LOG_ENTRIES.push(entry);
   const el = $("log"); el.innerHTML += `<div class="lv-${level}">[${ts}] ${level.padEnd(5)} ${msg}</div>`; el.scrollTop = el.scrollHeight;
+  if (location.protocol.startsWith("http")) {
+    fetch("/api/log", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry) })
+      .then(r => r.json()).then(j => { if (j.ok && fileTarget !== j.file) { fileTarget = j.file; $("logFile").textContent = "Saving to file: " + j.file; } })
+      .catch(() => { $("logFile").textContent = "Log file: server not reachable, use Download log"; });
+  }
+}
+function downloadLog(){
+  const blob = new Blob([LOG_ENTRIES.map(e => JSON.stringify(e)).join("\n") + "\n"], { type: "application/json" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "robot_log_" + new Date().toISOString().slice(0,19).replace(/[:T]/g,"-") + ".log"; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 function tick(){ $("sTime").textContent = ((performance.now()-t0)/1000).toFixed(1)+" s"; }
 function setButtons(dis){ ["btnHuman","btnRec","btnSel"].forEach(id=>$(id).disabled = dis); }
@@ -47,6 +64,7 @@ function reset(full=true){
 function start(m){
   reset(false); mode=m; t0=performance.now(); timer=setInterval(tick,100); renderSource();
   setButtons(true);
+  newJob(m==="human"?"Human":m==="rec"?"RecorderBot":"SelectorBot");
   if(m==="human"){ $("btnHuman").disabled=false; $("btnHuman").textContent="Stop human round"; log("Info","Human round started. Timer running."); const first=$("f").querySelector("input"); first&&first.focus(); }
 }
 function finish(){
@@ -132,6 +150,8 @@ async function runBot(kind){
 $("btnHuman").onclick = ()=>{ if(mode==="human"){ log("Warn","Human round stopped early."); finish(); } else start("human"); };
 $("btnRec").onclick = ()=>runBot("rec");
 $("btnSel").onclick = ()=>runBot("sel");
+$("btnLog").onclick = downloadLog;
 $("btnReset").onclick = ()=>{ best.human=best.rec=best.sel=null; ["bHuman","bRec","bSel"].forEach(id=>$(id).textContent="-"); reset(true); };
+$("logFile").textContent = location.protocol.startsWith("http") ? "Saving to file: logs/ (starts with the first log line)" : "Opened as a file: no log file, use Download log";
 reset(true);
 log("Info","Ready. Try the human round first, then the two bots. Then tick 'Shuffle fields' and run both bots again.");

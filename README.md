@@ -8,7 +8,7 @@ A person and two software bots enter the same 8 vendor invoices into a payment p
 - why a bot that clicks by **screen position** breaks when the page layout changes,
 - why a bot that finds fields by **selectors / labels** keeps working,
 - how a **business rule exception** stops bad data (a negative amount) from reaching the system,
-- what a **robot log** looks like (Trace, Info, Warn, Error).
+- what a **robot log** looks like (Trace, Info, Warn, Error), on screen and in a real log file.
 
 No installation, no internet, no account. Plain HTML, CSS and JavaScript.
 
@@ -30,6 +30,7 @@ No installation, no internet, no account. Plain HTML, CSS and JavaScript.
 7. [Project structure](#7-project-structure)
 8. [How it works](#8-how-it-works)
 9. [Change the data](#9-change-the-data)
+   - [Robot log files](#robot-log-files)
 10. [Troubleshooting](#10-troubleshooting)
 11. [FAQ](#11-faq)
 12. [Get the latest version](#12-get-the-latest-version)
@@ -196,9 +197,11 @@ Do them in order. Write your answers in your notebook.
 int348-human-vs-bot/
 ├── README.md              this guide
 ├── open-demo.html         double-click to open the demo (no setup)
+├── server.py              local web server; also writes the robot log file
 ├── run.sh                 launcher for Git Bash, macOS, Linux
 ├── run.bat                launcher for Windows (double-click)
 ├── .gitattributes         keeps line endings correct for the scripts
+├── logs/                  robot_YYYY-MM-DD.log files appear here (not committed)
 ├── src/                   the web app (this folder is served)
 │   ├── index.html         page layout
 │   ├── css/
@@ -215,11 +218,11 @@ int348-human-vs-bot/
 
 ### What `run.sh` does
 
-1. Goes into `src/`.
+1. Checks that it is in the project folder (`src/` and `server.py` next to it).
 2. Looks for a working Python (`python3`, `python`, `py`). It skips the fake Windows Store `python` that only opens the Store.
 3. Finds a free port from 8000 to 8020 (or uses the one you pass: `./run.sh 9000`).
-4. Starts `python -m http.server` on `127.0.0.1` only, so nobody else on the network can reach it.
-5. Opens your browser.
+4. Starts `server.py` on `127.0.0.1` only, so nobody else on the network can reach it. `server.py` serves `src/` and writes the robot log file.
+5. Opens your browser (`explorer.exe` on Windows, `open` on macOS, `xdg-open` on Linux).
 6. If there is no Python, it opens `src/index.html` directly instead.
 
 `run.bat` does the same on Windows, on port 8000.
@@ -245,6 +248,34 @@ If you use the CSV in the UiPath lab, update `data/invoices.csv` too.
 
 ---
 
+### Robot log files
+
+Every line you see in the **Robot log** panel is also saved, three ways:
+
+| Where | When | How |
+|---|---|---|
+| `logs/robot_YYYY-MM-DD.log` | running through `./run.sh`, `run.bat` or `python server.py` | written automatically, one file per day |
+| A downloaded `robot_log_....log` | any time, even when opened as a file | click **Download log** under the log panel |
+| Browser memory | while the page is open | shown in the panel; cleared by Reset or refresh |
+
+The panel shows where it is saving (`Saving to file: logs/robot_2026-12-02.log`).
+
+Each line is one JSON object with the same field names the UiPath Robot uses:
+
+```json
+{"message": "BusinessRuleException on INV-1046: amount -4500 is not above 0. Skipped, sent to human queue.", "level": "Warn", "logType": "User", "timeStamp": "2026-12-02T10:41:07.512+05:30", "fileName": "Main", "processName": "HumanVsBot_Demo", "robotName": "SelectorBot", "machineName": "LAPTOP-01", "jobId": "6b1f2c0e-41d7-4e7b-9a2f-0c8e5d3a7b19"}
+```
+
+Read it in Git Bash:
+
+```bash
+cat logs/robot_*.log                       # everything
+grep '"level": "Warn"' logs/robot_*.log    # only warnings
+grep SelectorBot logs/robot_*.log | wc -l  # how many lines the Selector bot wrote
+```
+
+**How this maps to UiPath.** On your laptop, a UiPath Robot writes the same kind of JSON lines to local log files (`%LocalAppData%\UiPath\Logs`). When the robot is connected to **Orchestrator** in the cloud, the same entries are also sent there and appear under **Orchestrator > Jobs > View Logs**, searchable by level, robot and process. This demo's `logs/` folder plays the local part; Orchestrator is the "later, on the cloud" part.
+
 ## 10. Troubleshooting
 
 | What you see | Why | What to do |
@@ -262,7 +293,8 @@ If you use the CSV in the UiPath lab, update `data/invoices.csv` too.
 | Old version still showing after an update | browser cache | press `Ctrl+F5` (Windows) or `Cmd+Shift+R` (macOS) |
 | `fatal: destination path 'int348-human-vs-bot' already exists` | you cloned before | `cd int348-human-vs-bot` and `git pull`, or delete the old folder first |
 | macOS: "cannot be opened because it is from an unidentified developer" | Gatekeeper | in Terminal: `chmod +x run.sh` then `./run.sh` |
-| Antivirus warns about `run.bat` | batch files are often flagged | open `run.bat` in Notepad to see it only starts Python's web server; or use `open-demo.html` |
+| Antivirus warns about `run.bat` | batch files are often flagged | open `run.bat` in Notepad to see it only starts `server.py`; or use `open-demo.html` |
+| No `logs/robot_....log` file appears | the page was opened as a file, not through the server | start with `./run.sh` or `run.bat`; or click **Download log** |
 
 ---
 
@@ -278,7 +310,10 @@ Not for the demo. Only for exercise 6.
 Not from the server (it only listens on your own laptop). Use a laptop or desktop.
 
 **Is it safe to run?**
-`run.sh` and `run.bat` only start Python's built-in web server for the `src` folder. Open them in any editor to read every line.
+`run.sh` and `run.bat` only start `server.py`, which uses Python's built-in web server to serve the `src` folder and append log lines to `logs/`. It listens on your own laptop only. Open the files in any editor to read every line.
+
+**Where are the logs kept?**
+In `logs/robot_YYYY-MM-DD.log` on your laptop (see [Robot log files](#robot-log-files)). Nothing is sent anywhere else.
 
 **Why does the Recorder bot not crash when it types into the wrong boxes?**
 Because the portal accepts any text in any box. That is exactly the danger: wrong data with no error. Real bots need selectors, validation and logs.
