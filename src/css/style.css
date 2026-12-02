@@ -51,3 +51,4 @@
 
   .logbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px}
   .logbar .hint{margin:0}
+  #stored{font-size:12.5px} #stored td{white-space:normal;word-break:break-word} #stored td:last-child{white-space:nowrap}

@@ -49,6 +49,8 @@ Your browser opens at `http://localhost:8000` (or the next free port). Press `Ct
 
 No terminal? Just double-click **`open-demo.html`** inside the folder.
 
+Want to see a full run first? **[Walkthrough with 14 screenshots](docs/walkthrough/README.md)**: every button, real timings, and how to build the same bot in UiPath.
+
 ---
 
 ## 2. What you need
@@ -212,6 +214,7 @@ int348-human-vs-bot/
 ├── data/
 │   └── invoices.csv       same 8 rows as CSV, for the UiPath lab
 └── docs/
+    ├── walkthrough/       full run with 14 screenshots + UiPath lab steps
     ├── student-setup.md   short setup sheet for students
     └── classroom-guide.md plan for running it in class (instructor)
 ```
