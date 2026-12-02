@@ -35,6 +35,8 @@ No installation, no internet, no account. Plain HTML, CSS and JavaScript.
 11. [FAQ](#11-faq)
 12. [Get the latest version](#12-get-the-latest-version)
 
+Run it with a real UiPath robot: **[docs/uipath-lab.md](docs/uipath-lab.md)**
+
 ---
 
 ## 1. Quick start
@@ -159,6 +161,7 @@ Quick test: click **Run Selector bot (finds by label)**. When it finishes, the s
 | **Shuffle fields after every submit** | the portal rearranges its boxes after each row (like rpachallenge.com) |
 | **Business rule: amount must be above 0** | when ticked, the Selector bot refuses row 6 and sends it to a human |
 | **Bot speed** | Slow (to watch the bot type), Normal, Instant |
+| **Send to human** (next to Submit) | during the human round, hands the current row to a person instead of storing it. Use it for row 6, by hand or from your UiPath robot |
 
 ### Scoreboard
 
@@ -215,6 +218,7 @@ int348-human-vs-bot/
 │   └── invoices.csv       same 8 rows as CSV, for the UiPath lab
 └── docs/
     ├── walkthrough/       full run with 14 screenshots + UiPath lab steps
+    ├── uipath-lab.md      install UiPath Studio and build the robot for this portal
     ├── student-setup.md   short setup sheet for students
     └── classroom-guide.md plan for running it in class (instructor)
 ```

@@ -158,22 +158,16 @@ Unticking **Business rule: amount must be above 0** and running again stores row
 
 ## Build the same bot in UiPath (lab)
 
-You need UiPath Studio (the Community Edition is free) and the **UiPath extension for Chrome**, installed from Studio > Tools > Extensions.
+Full install and build steps, with every selector and a troubleshooting table: **[docs/uipath-lab.md](../uipath-lab.md)**.
 
-1. Start the demo with `./run.sh` and keep `http://localhost:8000` open.
-2. In Studio: **New > Process**, named `InvoiceEntryBot`.
-3. **Read CSV**: file `data\invoices.csv`, output `dtInvoices` (DataTable), with **Add headers** ticked.
-4. **Use Application/Browser**: indicate the Chrome tab at `http://localhost:8000`.
-5. Inside it, **Click** on *Start human round*. The portal only accepts Submit while a round is running, so your UiPath robot plays the "human".
-6. **For Each Row in Data Table** over `dtInvoices`. Inside it:
-   - **If** `CDec(CurrentRow("Amount").ToString) <= 0`. Then: **Log Message** (Warn) `"Skipping " + CurrentRow("InvoiceNo").ToString + ": amount not above 0"` and **Continue**.
-   - **Type Into** *Invoice No* with `CurrentRow("InvoiceNo").ToString`. When you indicate the box, also indicate its **label** as the anchor.
-   - Do the same for *Vendor name* (`Vendor`), *Vendor email* (`Email`), *Amount (Rs)* (`Amount`) and *Invoice date* (`Date`).
-   - **Click** *Submit*.
-   - **Log Message** (Info) `CurrentRow("InvoiceNo").ToString + " stored"`.
-7. After the loop, **Click** *Stop human round*.
-8. **Run** it. The scoreboard should show 7 correct and row 6 skipped by your bot.
-9. **Now tick Shuffle** on the page, Reset, and run your bot again. If your targets used anchors (labels), you still get 7 correct. If not, see which fields went wrong, fix the targets in **UI Explorer**, and run again.
-10. **Stretch goal:** wrap the row's steps in **Try Catch**. Catch `BusinessRuleException` and log it at Warn; catch `Exception`, log it at Error and take a screenshot. That is the core of what REFramework does for you.
+Short version:
 
-Compare your robot's seconds per row on the portal's scoreboard with your human round.
+1. Start the demo with `./run.sh`; keep `http://localhost:8000` open in Chrome.
+2. Studio: **Read CSV** `invoices.csv` into `dtInvoices`.
+3. **Use Application/Browser** on `http://localhost:8000`.
+4. **Click** *Start human round* (selector `id='btnHuman'` only). The portal accepts Submit only while a round runs.
+5. **For Each Row in Data Table**:
+   - **If** `CDec(CurrentRow("Amount").ToString) <= 0`: **Log Message** (Warn) and **Click** *Send to human*.
+   - **Else**: **Type Into** the five boxes (targets on their ids or labels), **Click** *Submit*, **Log Message** (Info).
+6. Run. Expected: 8 / 8 handled, 8 / 8 correct, row 6 *sent to human*.
+7. Reset, tick **Shuffle**, run again. Still 8 / 8 if your targets use ids or labels.

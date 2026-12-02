@@ -16,8 +16,9 @@ function renderForm(){
   f.innerHTML = order.map((fi,pos)=>{
     const fd = FIELDS[fi];
     return `<div class="field" data-slot="${pos}"><label for="in_${fd.key}">${fd.label}</label><input id="in_${fd.key}" name="${fd.key}" data-key="${fd.key}"></div>`;
-  }).join("") + `<div class="submitrow"><span class="sub" id="formMsg">Fill all fields, then Submit.</span><button class="primary" id="btnSubmit" type="button">Submit</button></div>`;
+  }).join("") + `<div class="submitrow"><span class="sub" id="formMsg">Fill all fields, then Submit.</span><span><button id="btnSkip" type="button" title="Business rule failed: hand this row to a person">Send to human</button> <button class="primary" id="btnSubmit" type="button">Submit</button></span></div>`;
   $("btnSubmit").onclick = () => { if(mode==="human") submitRow(); };
+  $("btnSkip").onclick = () => { if(mode==="human") skipRow(); };
   f.querySelectorAll("input").forEach(inp=>inp.addEventListener("keydown",e=>{ if(e.key==="Enter" && mode==="human"){ e.preventDefault(); submitRow(); }}));
 }
 function renderStored(){
@@ -100,6 +101,16 @@ async function submitRow(){
   if($("optShuffle").checked){ shuffleOrder(); log("Trace","Portal re-arranged its fields."); }
   renderForm(); renderSource();
   if(mode==="human"){ if(rowIdx>=ROWS.length) finish(); else { const first=$("f").querySelector("input"); first&&first.focus(); } }
+}
+function skipRow(){
+  if(rowIdx>=ROWS.length) return;
+  const src = ROWS[rowIdx];
+  log("Warn", `${src.inv} sent to human queue (amount ${src.amount}).`);
+  stored.push({n:rowIdx+1, data:{inv:src.inv, vendor:src.vendor, amount:src.amount}, status:"skip"});
+  rowIdx++; renderStored();
+  if($("optShuffle").checked){ shuffleOrder(); log("Trace","Portal re-arranged its fields."); }
+  renderForm(); renderSource();
+  if(rowIdx>=ROWS.length) finish(); else { const first=$("f").querySelector("input"); first&&first.focus(); }
 }
 function shuffleOrder(){
   const prev = order.join(",");
