@@ -10,11 +10,20 @@ for c in python3 python py; do
   if command -v "$c" >/dev/null 2>&1 && "$c" --version >/dev/null 2>&1; then PY="$c"; break; fi
 done
 
-open_url() { start "" "$1" 2>/dev/null || cmd.exe /c start "" "$1" 2>/dev/null || xdg-open "$1" 2>/dev/null || open "$1" 2>/dev/null; }
+# Open a URL or file in the default browser without starting an interactive shell
+open_url() {
+  case "$OSTYPE" in
+    msys*|cygwin*|win32*) explorer.exe "$1" >/dev/null 2>&1 ;;   # Git Bash on Windows
+    darwin*)              open "$1" >/dev/null 2>&1 ;;           # macOS
+    *)                    xdg-open "$1" >/dev/null 2>&1 ;;       # Linux
+  esac
+  return 0
+}
 
 if [ -z "$PY" ]; then
   echo "Python not found. Opening the demo straight from the file instead (it works the same)."
-  open_url "index.html"
+  F="$(pwd)/index.html"; command -v cygpath >/dev/null 2>&1 && F="$(cygpath -w "$F")"
+  open_url "$F"
   exit 0
 fi
 
