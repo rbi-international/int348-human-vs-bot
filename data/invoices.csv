@@ -1,0 +1,9 @@
+InvoiceNo,Vendor,Email,Amount,Date
+INV-1041,Sharma Traders,accounts@sharmatraders.in,12500,02-12-2026
+INV-1042,Punjab Paper Co,billing@punjabpaper.in,4380,02-12-2026
+INV-1043,Kashmir Dry Fruits,orders@kdf.co.in,21900,03-12-2026
+INV-1044,Ludhiana Hosiery,ar@ldhhosiery.in,7600,03-12-2026
+INV-1045,Phagwara Prints,pay@phgprints.in,1150,04-12-2026
+INV-1046,Amritsar Steel,finance@asrsteel.in,-4500,04-12-2026
+INV-1047,Jalandhar Sports,bills@jalsports.in,9800,05-12-2026
+INV-1048,Mohali IT Hub,ap@mohaliit.in,33000,05-12-2026

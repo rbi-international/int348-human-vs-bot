@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Human vs Bot: Invoice Entry Race</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header>
+  <h1>Human vs Bot: Invoice Entry Race</h1>
+  <span class="sub">Copy every row from the sheet into the portal. Then watch two kinds of bot try.</span>
+</header>
+<div class="cursor" id="cursor"></div>
+<main>
+  <section class="card">
+    <h2>invoices.xlsx (source sheet)</h2>
+    <div style="overflow-x:auto"><table id="src"><thead><tr><th>#</th><th>Invoice No</th><th>Vendor</th><th>Email</th><th>Amount</th><th>Date</th></tr></thead><tbody></tbody></table></div>
+    <p class="hint">Row 6 has a negative amount on purpose. A good bot should not push bad data into the portal.</p>
+  </section>
+
+  <section class="card">
+    <h2>Vendor payment portal</h2>
+    <div class="controls">
+      <button class="primary" id="btnHuman">Start human round</button>
+      <button class="rose" id="btnRec">Run Recorder bot (clicks by position)</button>
+      <button class="blue" id="btnSel">Run Selector bot (finds by label)</button>
+      <button id="btnReset">Reset</button>
+    </div>
+    <div class="opts">
+      <label><input type="checkbox" id="optShuffle"> Shuffle fields after every submit</label>
+      <label><input type="checkbox" id="optRule" checked> Business rule: amount must be above 0</label>
+      <label>Bot speed <select id="optSpeed"><option value="60">Slow (to watch)</option><option value="18" selected>Normal</option><option value="0">Instant</option></select></label>
+    </div>
+    <form id="f" autocomplete="off" onsubmit="return false"></form>
+    <div class="score">
+      <div class="stat"><b id="sTime">0.0 s</b><span>time</span></div>
+      <div class="stat"><b id="sRows">0 / 8</b><span>rows handled</span></div>
+      <div class="stat"><b id="sAcc">-</b><span>rows stored correctly</span></div>
+    </div>
+    <div class="score" style="grid-template-columns:1fr 1fr 1fr">
+      <div class="stat"><b id="bHuman">-</b><span>best human, s/row</span></div>
+      <div class="stat"><b id="bRec">-</b><span>recorder bot, s/row</span></div>
+      <div class="stat"><b id="bSel">-</b><span>selector bot, s/row</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Robot log</h2>
+    <div id="log"></div>
+    <h2 style="margin-top:14px">What the portal stored</h2>
+    <table id="stored"><thead><tr><th>#</th><th>Invoice</th><th>Vendor</th><th>Amount</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </section>
+</main>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
